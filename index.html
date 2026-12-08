@@ -179,7 +179,6 @@ body.edited .printbtn{display:inline-flex}
   </div></fieldset>
   <fieldset><legend>Client</legend><div class="eg">
    <label>Client legal name<input type="text" data-e="legal"></label>
-   <label>Doing business as (d/b/a)<span>Leave empty if none</span><input type="text" data-e="dba"></label>
    <label>Type of company<span>For example: professional limited liability company, corporation</span><input type="text" data-e="etype"></label>
    <label>State<span>Where the client is organized; also the governing law</span><input type="text" data-e="state"></label>
    <label>Phone and fax<input type="text" data-e="phone"></label>
@@ -339,11 +338,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dl]");if(!
 </script>
 <script>
 (function(){
- const D={date:"",legal:"SOS Care Midwest PLLC",dba:"SOS Care Now",state:"Illinois",etype:"professional limited liability company",phone:"Office 312-767-0901 · Fax 844-749-4251",signer:"John Moustoukas, MD",signerTitle:"Owner",email:"johnmoustoukas@soscarenow.com",
+ const D={date:"",legal:"SOS Care Midwest PLLC",dba:"",state:"Illinois",etype:"professional limited liability company",phone:"Office 312-767-0901 · Fax 844-749-4251",signer:"John Moustoukas, MD",signerTitle:"Owner",email:"johnmoustoukas@soscarenow.com",
   r1:"Intake, Scheduling, HR and Calls",d1:"Patient intake and registration; new referrals, including insurance eligibility checks and booking the first visit; schedule management; payroll, HR and credentialing; calls and voicemails (small volume).",
   r2:"Clinical (RN)",d2:"Orders and results routing; chart-completion reminders; durable medical equipment (DME) orders.",rate1:"9.00",rate2:"11.00"};
  const KEY="clovers-agreement-details";let V;
- try{V=Object.assign({},D,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){V=Object.assign({},D)}
+ try{V=Object.assign({},D,JSON.parse(localStorage.getItem(KEY))||{});V.dba=""}catch(e){V=Object.assign({},D)}
  const inputs=[...document.querySelectorAll("[data-e]")];
  function fmtDate(v){if(!v)return"";const[y,m,d]=v.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}
  function setAll(f,text,blank){document.querySelectorAll('[data-f="'+f+'"]').forEach(el=>{el.textContent=text||blank||"";el.classList.toggle("empty",!text)})}
@@ -371,7 +370,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dl]");if(!
  document.getElementById("ed-reset").addEventListener("click",()=>{if(!confirm("Put back the original SOS Care Now details?"))return;V=Object.assign({},D);try{localStorage.removeItem(KEY)}catch(e){}inputs.forEach(i=>i.value=V[i.dataset.e]);if(window.resetJobs)window.resetJobs();apply()});
  const hl=document.getElementById("ed-hl");function hlset(){document.body.classList.toggle("hl",hl.checked)}hl.addEventListener("change",hlset);hlset();
  document.addEventListener("click",e=>{if(e.target.closest("[data-print]")||e.target.id==="ed-print"){window.print();return}
-  const fx=e.target.closest(".fx");if(!fx||!document.body.classList.contains("hl"))return;let f=fx.dataset.f;f=({full:"legal",short:"dba",dbaClause:"dba"})[f]||f;const inp=document.querySelector('[data-e="'+f+'"]');
+  const fx=e.target.closest(".fx");if(!fx||!document.body.classList.contains("hl"))return;let f=fx.dataset.f;f=({full:"legal",short:"legal",dbaClause:"legal"})[f]||f;const inp=document.querySelector('[data-e="'+f+'"]');
   if(inp){inp.closest("details").open=true;inp.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>inp.focus({preventScroll:true}),300)}});
  window.edApply=apply;apply();
 })();
