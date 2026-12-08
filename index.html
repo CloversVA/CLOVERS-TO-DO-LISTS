@@ -126,6 +126,8 @@ img.cal{display:block;width:100%;height:auto;margin:6px 0 14px}
 .editor fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:0 0 14px}
 .editor legend{font-family:var(--display);font-weight:700;color:var(--g);padding:0 6px}
 .eg{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.addjob{display:flex;align-items:center;gap:8px;margin:0 0 14px}.addjob span{font-size:22px;line-height:1;font-weight:700}
+.editor fieldset legend .rmjob{font:inherit;font-size:14px;font-weight:600;background:none;border:0;color:#a3261b;cursor:pointer;margin-left:8px;padding:4px 6px;border-radius:6px}.editor fieldset legend .rmjob:hover{background:#fbeceb}
 .eg .wide{grid-column:1/-1}
 .eg label{font-weight:700;font-size:14.5px}
 .eg label span{display:block;font-weight:400;color:var(--muted);font-size:13px}
@@ -193,6 +195,8 @@ body.edited .printbtn{display:inline-flex}
    <label class="wide">Job title<input type="text" data-e="r2"></label>
    <label class="wide">Job description<textarea data-e="d2"></textarea></label>
   </div></fieldset>
+  <div id="ed-jobs"></div>
+  <button type="button" class="btn ghost addjob" id="ed-addjob"><span aria-hidden="true">+</span> Add another job</button>
   <fieldset class="paysched"><legend>Invoice schedule <span>(tick one)</span></legend>
    <label><input type="checkbox" name="paysched" value="biweekly"> <span><b>Bi-weekly</b> – invoiced every second Friday (26 invoices a year).</span></label>
    <label><input type="checkbox" name="paysched" value="semimonthly" checked> <span><b>15th and 30th</b> – invoiced twice a month on the 15th and the 30th (24 invoices a year). In February, the second invoice is issued on the last day of the month.</span></label>
@@ -351,17 +355,17 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dl]");if(!
   document.querySelectorAll('[data-f="date"]').forEach(el=>{el.textContent=V.date?fmtDate(V.date):"____________________";el.classList.toggle("empty",!V.date)});
   const n=document.getElementById("s-name"),t=document.getElementById("s-title"),e=document.getElementById("s-email"),w=document.getElementById("s-who");
   if(n&&!n.dataset.touched)n.value=V.signer;if(t&&!t.dataset.touched)t.value=V.signerTitle;if(e&&!e.dataset.touched)e.value=V.email;if(w&&n)w.textContent=n.value;
-  const edited=Object.keys(D).some(k=>k!=="date"&&V[k]!==D[k]);
+  const edited=Object.keys(D).some(k=>k!=="date"&&V[k]!==D[k])||!!(window.extraJobs&&window.extraJobs.length);
   document.body.classList.toggle("edited",edited);document.getElementById("ed-warn").hidden=!edited;
  }
  ["s-name","s-title","s-email"].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener("input",()=>el.dataset.touched=1)});
  inputs.forEach(i=>{i.value=V[i.dataset.e];i.addEventListener("input",()=>{V[i.dataset.e]=i.value;try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}apply()})});
- document.getElementById("ed-reset").addEventListener("click",()=>{if(!confirm("Put back the original SOS Care Now details?"))return;V=Object.assign({},D);try{localStorage.removeItem(KEY)}catch(e){}inputs.forEach(i=>i.value=V[i.dataset.e]);apply()});
+ document.getElementById("ed-reset").addEventListener("click",()=>{if(!confirm("Put back the original SOS Care Now details?"))return;V=Object.assign({},D);try{localStorage.removeItem(KEY)}catch(e){}inputs.forEach(i=>i.value=V[i.dataset.e]);if(window.resetJobs)window.resetJobs();apply()});
  const hl=document.getElementById("ed-hl");function hlset(){document.body.classList.toggle("hl",hl.checked)}hl.addEventListener("change",hlset);hlset();
  document.addEventListener("click",e=>{if(e.target.closest("[data-print]")||e.target.id==="ed-print"){window.print();return}
   const fx=e.target.closest(".fx");if(!fx||!document.body.classList.contains("hl"))return;let f=fx.dataset.f;f=({full:"legal",short:"dba",dbaClause:"dba"})[f]||f;const inp=document.querySelector('[data-e="'+f+'"]');
   if(inp){inp.closest("details").open=true;inp.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>inp.focus({preventScroll:true}),300)}});
- apply();
+ window.edApply=apply;apply();
 })();
 </script>
 <script>
@@ -370,5 +374,25 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dl]");if(!
  function apply(v){box.forEach(b=>b.checked=b.value===v);const semi=v==='semimonthly';document.querySelectorAll('.bs').forEach(e=>e.textContent=semi?e.dataset.semi:e.dataset.bi);document.querySelectorAll('.bsh').forEach(e=>e.innerHTML=semi?e.dataset.semi:e.dataset.bi);try{localStorage.setItem('clovers-invsched',v)}catch(e){}}
  box.forEach(b=>b.addEventListener('change',()=>apply(b.checked?b.value:(b.value==='biweekly'?'semimonthly':'biweekly'))));
  let v='semimonthly';try{v=localStorage.getItem('clovers-invsched')||v}catch(e){}apply(v)})();
+</script>
+<script>
+(function(){const KEY='clovers-extra-jobs',wrap=document.getElementById('ed-jobs'),add=document.getElementById('ed-addjob');if(!wrap||!add)return;
+ let J=[];try{J=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}window.extraJobs=J;
+ const anchor=document.querySelector('#agreement [data-f="d2"]');const anchorRow=anchor&&anchor.closest('tr');
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(J))}catch(e){}window.extraJobs=J;if(window.edApply)window.edApply()}
+ function renderDoc(){document.querySelectorAll('tr.xjob').forEach(r=>r.remove());if(!anchorRow)return;let after=anchorRow;
+  J.forEach((j,i)=>{const tr=document.createElement('tr');tr.className='xjob';const a=document.createElement('td'),b=document.createElement('td');
+   a.append('VA '+(i+3)+' · ');const t=document.createElement('span');t.className='fx'+(j.t.trim()?'':' empty');t.textContent=j.t.trim()||'[ VA '+(i+3)+' job title ]';a.append(t);
+   const d=document.createElement('span');d.className='fx'+(j.d.trim()?'':' empty');d.textContent=j.d.trim()||'[ VA '+(i+3)+' job description ]';b.append(d);
+   tr.append(a,b);after.after(tr);after=tr})}
+ function renderEd(focus){wrap.innerHTML='';J.forEach((j,i)=>{const n=i+3,fs=document.createElement('fieldset');
+  fs.innerHTML='<legend>VA '+n+' job<button type="button" class="rmjob" aria-label="Remove VA '+n+' job">✕ Remove</button></legend><div class="eg"><label class="wide">Job title<input type="text"></label><label class="wide">Job description<textarea></textarea></label></div>';
+  const [ti,de]=[fs.querySelector('input'),fs.querySelector('textarea')];ti.value=j.t;de.value=j.d;
+  ti.addEventListener('input',()=>{j.t=ti.value;save();renderDoc()});de.addEventListener('input',()=>{j.d=de.value;save();renderDoc()});
+  fs.querySelector('.rmjob').addEventListener('click',()=>{J.splice(i,1);save();renderEd();renderDoc()});
+  wrap.append(fs);if(focus&&i===J.length-1)ti.focus()})}
+ add.addEventListener('click',()=>{J.push({t:'',d:''});save();renderEd(true);renderDoc()});
+ window.resetJobs=()=>{J=[];save();renderEd();renderDoc()};
+ renderEd();renderDoc();if(window.edApply)window.edApply()})();
 </script>
 </body></html>
