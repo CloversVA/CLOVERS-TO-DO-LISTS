@@ -191,12 +191,12 @@ body.edited .printbtn{display:inline-flex}
    <label class="wide">Job title<input type="text" data-e="r1"></label>
    <label class="wide">Job description<textarea data-e="d1"></textarea></label>
   </div></fieldset>
+  <button type="button" class="btn ghost addjob" id="ed-addjob"><span aria-hidden="true">+</span> Add another job</button>
   <fieldset><legend>VA 2 job</legend><div class="eg">
    <label class="wide">Job title<input type="text" data-e="r2"></label>
    <label class="wide">Job description<textarea data-e="d2"></textarea></label>
   </div></fieldset>
   <div id="ed-jobs"></div>
-  <button type="button" class="btn ghost addjob" id="ed-addjob"><span aria-hidden="true">+</span> Add another job</button>
   <fieldset class="paysched"><legend>Invoice schedule <span>(tick one)</span></legend>
    <label><input type="checkbox" name="paysched" value="biweekly"> <span><b>Bi-weekly</b> – invoiced every second Friday (26 invoices a year).</span></label>
    <label><input type="checkbox" name="paysched" value="semimonthly" checked> <span><b>15th and 30th</b> – invoiced twice a month on the 15th and the 30th (24 invoices a year). In February, the second invoice is issued on the last day of the month.</span></label>
@@ -390,7 +390,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dl]");if(!
   const [ti,de]=[fs.querySelector('input'),fs.querySelector('textarea')];ti.value=j.t;de.value=j.d;
   ti.addEventListener('input',()=>{j.t=ti.value;save();renderDoc()});de.addEventListener('input',()=>{j.d=de.value;save();renderDoc()});
   fs.querySelector('.rmjob').addEventListener('click',()=>{J.splice(i,1);save();renderEd();renderDoc()});
-  wrap.append(fs);if(focus&&i===J.length-1)ti.focus()})}
+  wrap.append(fs);if(focus&&i===J.length-1){fs.scrollIntoView({behavior:'smooth',block:'center'});ti.focus({preventScroll:true})}})}
  add.addEventListener('click',()=>{J.push({t:'',d:''});save();renderEd(true);renderDoc()});
  window.resetJobs=()=>{J=[];save();renderEd();renderDoc()};
  renderEd();renderDoc();if(window.edApply)window.edApply()})();
