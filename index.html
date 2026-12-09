@@ -202,7 +202,7 @@ body.edited .printbtn{display:inline-flex}
    <label class="wide">Job title<input type="text" data-e="r1"></label>
    <label class="wide">Job description<textarea data-e="d1"></textarea></label>
    <label>Clovers' rate to client<span>US dollars per hour</span><input type="number" min="0" step="0.01" inputmode="decimal" data-e="rate1"></label>
-   <label>Hours per shift<span>Scheduled Hours = shift × 5 working days</span><input type="number" min="0" step="0.25" inputmode="decimal" data-e="shift1"></label>
+   <label>Hours per shift<input type="number" min="0" step="0.25" inputmode="decimal" data-e="shift1"></label>
   </div></fieldset>
   <div id="ed-jobs"></div>
   <button type="button" class="btn ghost addjob" id="ed-addjob"><span aria-hidden="true">+</span> Add another job</button>
@@ -505,7 +505,7 @@ function toast(m){const t=document.getElementById("toast");t.textContent=m;t.cla
     after.after(tr);after=tr})})}
  window.renderJobsDoc=renderDoc;
  function renderEd(focus){wrap.innerHTML='';J.forEach((j,i)=>{const n=i+2,fs=document.createElement('fieldset');
-  fs.innerHTML='<legend>VA '+n+' job<button type="button" class="rmjob" aria-label="Remove VA '+n+' job">✕ Remove</button></legend><div class="eg"><label class="wide">Job title<input type="text" class="xt"></label><label class="wide">Job description<textarea></textarea></label><label>Clovers\' rate to client<span>US dollars per hour</span><input type="number" min="0" step="0.01" inputmode="decimal" class="xrate"></label><label>Hours per shift<span>Scheduled Hours = shift × 5 working days</span><input type="number" min="0" step="0.25" inputmode="decimal" class="xhrs"></label></div>';
+  fs.innerHTML='<legend>VA '+n+' job<button type="button" class="rmjob" aria-label="Remove VA '+n+' job">✕ Remove</button></legend><div class="eg"><label class="wide">Job title<input type="text" class="xt"></label><label class="wide">Job description<textarea></textarea></label><label>Clovers\' rate to client<span>US dollars per hour</span><input type="number" min="0" step="0.01" inputmode="decimal" class="xrate"></label><label>Hours per shift<input type="number" min="0" step="0.25" inputmode="decimal" class="xhrs"></label></div>';
   const ti=fs.querySelector('.xt'),de=fs.querySelector('textarea'),ra=fs.querySelector('.xrate'),ho=fs.querySelector('.xhrs');
   ti.value=j.t;de.value=j.d;ra.value=j.r||'';ho.value=j.s||'';
   ti.addEventListener('input',()=>{j.t=ti.value;save()});de.addEventListener('input',()=>{j.d=de.value;save()});
