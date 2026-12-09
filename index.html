@@ -131,7 +131,7 @@ img.cal{display:block;width:100%;height:auto;margin:6px 0 14px}
 .eg .wide{grid-column:1/-1}
 .eg label{font-weight:700;font-size:14.5px}
 .eg label span{display:block;font-weight:400;color:var(--muted);font-size:13px}
-.eg input,.eg textarea{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400;padding:10px 12px;border:1px solid #BFD0B4;border-radius:8px;min-height:44px}
+.eg input,.eg textarea,.eg select{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400;padding:10px 12px;border:1px solid #BFD0B4;border-radius:8px;min-height:44px}
 .eg textarea{min-height:84px;resize:vertical}
 .eg input:focus,.eg textarea:focus{outline:3px solid #B5D57A;border-color:var(--g)}
 .erow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
@@ -233,26 +233,54 @@ body.edited .printbtn{display:inline-flex}
 <div class="pane" id="pane-contractor" role="tabpanel" aria-labelledby="t-contractor" hidden>
  <header class="ph"><div class="in"><h1>VA Independent Contractor Agreement</h1><p>The agreement between Clovers Virtual Assistance and each virtual assistant.</p>
   <div class="acts"><button class="btn pri" type="button" data-print>🖨 Print or save as PDF</button></div></div></header>
+<section class="editor" aria-labelledby="ced-h"><details open>
+ <summary id="ced-h">✏️ Fill in agreement details <small>Changes appear in the agreement as you type</small></summary>
+ <div class="eb">
+  <fieldset><legend>Agreement</legend><div class="eg">
+   <label>Agreement date<span>Filled in with today's date; change it if needed</span><input type="date" data-ce="date"></label>
+   <label>Effective date<span>The day services begin; filled in with today's date</span><input type="date" data-ce="start"></label>
+   <label>Client name<span>Filled in from the Service Agreement for Client</span><input type="text" data-ce="client"></label>
+   <label>VA's full name<input type="text" data-ce="va"></label>
+  </div></fieldset>
+  <fieldset><legend>Job</legend><div class="eg">
+   <label class="wide">Fill in from the Service Agreement for Client<span>Copies that job's title and description. You can still edit them below.</span><select id="c-pick"><option value="">Choose a job…</option></select></label>
+   <label class="wide">Job title<input type="text" data-ce="title"></label>
+   <label class="wide">Job description<span>One duty per line; each line becomes a bullet</span><textarea data-ce="duties" rows="6"></textarea></label>
+  </div></fieldset>
+  <fieldset><legend>Rate paid to the VA</legend><div class="eg">
+   <label>Currency<select data-ce="cur"><option value="$">$ – US dollar (USD)</option><option value="₱">₱ – Philippine peso (PHP)</option></select></label>
+   <label>Rate per hour<span>Enter the amount; the $ or ₱ sign is added for you</span><input type="text" inputmode="decimal" data-ce="rate" placeholder="e.g. 3.00"></label>
+   <label>Hours per week<span>Used for the hours and pay per period</span><input type="number" min="0" step="0.5" inputmode="decimal" data-ce="hrs"></label>
+  </div></fieldset>
+  <fieldset class="paysched"><legend>Invoice schedule <span>(tick one)</span></legend>
+   <label><input type="checkbox" name="cpaysched" value="biweekly"> <span><b>Bi-weekly</b> – invoiced every second Friday (26 invoices a year).</span></label>
+   <label><input type="checkbox" name="cpaysched" value="semimonthly"> <span><b>15th and 30th</b> – invoiced twice a month on the 15th and the 30th (24 invoices a year). In February, the second invoice is issued on the last day of the month.</span></label>
+  </fieldset>
+  <div class="erow"><span></span>
+   <span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="ced-reset">Reset to original</button><button type="button" class="btn go" data-print>🖨 Print or save as PDF</button></span></div>
+ </div>
+</details></section>
  <div class="cmain"><article class="doc" id="contractor" aria-label="VA Independent Contractor Agreement">
 <h1>CLOVERS VIRTUAL ASSOCIATE</h1><p class="sub">Independent Contractor Agreement</p>
-<p>This work for Hire Agreement ("Agreement") was made on <span class="blank"></span>, between <b>SOS Care</b> and <span class="blank"></span>.</p>
+<p>This work for Hire Agreement ("Agreement") was made on <span class="fx" data-c="date"></span>, between <b><span class="fx" data-c="client">SOS Care</span></b> and <span class="fx" data-c="va"></span>.</p>
 <p>In this Agreement, the third party who is contracting to receive the services shall be referred to as the "Client" and the party who will be providing the services shall be referred to as the "Service Provider".</p>
 <h2>1. Description of Services/Scope</h2>
-<p>Beginning on <span class="blank short"></span>, Services Provider will provide the following services (collectively, the "Services"):</p>
-<ul><li>Answer and route incoming calls</li><li>Manage patient and family inquiries</li><li>Take and relay messages</li><li>Manage voicemail and call logs</li><li>Assist with general administrative tasks</li><li>Escalate clinical or urgent concerns appropriately</li></ul>
+<p>Beginning on <span class="fx" data-c="start"></span>, Services Provider will provide the following services as <b><span class="fx" data-c="title">Receptionist</span></b> (collectively, the "Services"):</p>
+<ul data-c="duties"><li>Answer and route incoming calls</li><li>Manage patient and family inquiries</li><li>Take and relay messages</li><li>Manage voicemail and call logs</li><li>Assist with general administrative tasks</li><li>Escalate clinical or urgent concerns appropriately</li></ul>
 <p>Client and Assistant may agree in a separate, written document to expand the scope of Services to include additional tasks. Such written documents may be informal, such as an email.</p>
 <p><i>Essentially, the Assistant will also send her daily end of day report.</i></p>
 <h2>2. Service Location</h2>
 <p>The service provider under this Agreement shall be performed at the Service Provider's place of business (i.e. Home Office)</p>
 <h2>3. Schedule and Days Off</h2>
-<p>Service Provider Assistance is generally available to provide services during the normal business hours. Monday-Friday 8am-8pm EST, excluding national holidays – including but not limited to Thanksgiving, Labor Day, Memorial Day etc. The current schedule assigned to this assistant 10am-7pm EST.</p>
+<p>Service Provider Assistance is generally available to provide services during the normal business hours. Monday-Friday 8am-8pm EST, excluding national holidays – including but not limited to Thanksgiving, Labor Day, Memorial Day etc.</p>
 <p><i>Sick Leave. The assistant is expected to notify both the Client and the VA company which may result in a salary deduction.</i></p>
 <p><i>Undertime. The assistant is expected to notify both the Client and the VA company which may result to a salary deduction</i></p>
 <p><i>Vacation Leave. The assistant is expected to notify both the Client and the VA company, 2 weeks before his/her requested date/s of leave, however he/she is not classified as a full-time direct employee and therefore not entitled to standard employee benefits of Trust Home Care Inc and may result in salary deduction.</i></p>
 <h2>4. Payment for Services</h2>
-<p>Client will pay compensation to Service Provider for the Services at a rate of per hour as indicated below. This compensation shall be payable and due upon receipt of invoice.</p>
-<div class="tw"><table><thead><tr><th>Description</th><th>Hours</th><th>Rate</th><th>Bi-Weekly Hours</th><th>Bi-Weekly Rate</th></tr></thead>
-<tbody><tr><td>Receptionist</td><td>1 hour</td><td>$3/hr</td><td>80 hours</td><td>$240</td></tr></tbody></table></div>
+<p>Client will pay compensation to Service Provider for the Services at a rate of <span class="fx" data-c="rate">$3.00</span> per hour as indicated below. This compensation shall be payable and due upon receipt of invoice.</p>
+<p class="schedline"><b>Invoice schedule:</b> <span data-c="sched">Bi-weekly – invoiced every second Friday (26 invoices a year).</span></p>
+<div class="tw"><table><thead><tr><th>Description</th><th>Hours</th><th>Rate</th><th><span data-c="plbl">Bi-Weekly</span> Hours</th><th><span data-c="plbl">Bi-Weekly</span> Rate</th></tr></thead>
+<tbody><tr><td><span class="fx" data-c="title">Receptionist</span></td><td>1 hour</td><td><span class="fx" data-c="rate">$3.00</span>/hr</td><td><span data-c="phrs">80</span> hours</td><td><span data-c="pamt">$240.00</span></td></tr></tbody></table></div>
 <h2>5. Term/Termination</h2>
 <p>Either party may terminate this agreement upon 14 days written notice to the other party. Provided, however, that each party may terminate the agreement immediately without prior notice in the event of a breach of this Agreement by the other party. Upon Termination, Service Provider shall invoice the Client for any payment due, and payments will be due immediately upon receipt.</p>
 <h2>6. Non-Disclosure and Non-Solicitation</h2>
@@ -278,7 +306,7 @@ body.edited .printbtn{display:inline-flex}
 <h2>Signatures</h2>
 <div class="tw"><table class="sig"><tr><th scope="row">Signed by</th><td><b>Clovers Virtual Assistance Representative</b></td><td><b>Staff</b></td></tr>
 <tr><th scope="row">Signature</th><td class="sl"></td><td class="sl"></td></tr>
-<tr><th scope="row">Name</th><td>Diana A. Jaime</td><td></td></tr>
+<tr><th scope="row">Name</th><td>Diana A. Jaime</td><td><span class="fx" data-c="va"></span></td></tr>
 <tr><th scope="row">Date</th><td></td><td></td></tr></table></div>
 </article></div>
 </div>
@@ -415,5 +443,43 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dl]");if(!
  add.addEventListener('click',()=>{J.push({t:'',d:'',r:'',h:'40'});save();renderEd(true)});
  window.resetJobs=()=>{J=[];window.extraJobs=J;try{localStorage.setItem(KEY,'[]')}catch(e){}renderEd()};
  renderEd();save()})();
+</script>
+<script>
+(function(){const KEY='clovers-contractor-details',root=document.getElementById('contractor');if(!root)return;
+ const DUT="Answer and route incoming calls\nManage patient and family inquiries\nTake and relay messages\nManage voicemail and call logs\nAssist with general administrative tasks\nEscalate clinical or urgent concerns appropriately";
+ const D={date:'',start:'',client:'',va:'',title:'Receptionist',duties:DUT,cur:'$',rate:'3.00',hrs:'40',sched:'biweekly'};
+ let V;try{V=Object.assign({},D,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){V=Object.assign({},D)}
+ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ const fmtDate=v=>{const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})};
+ const clientName=()=>{const i=document.querySelector('[data-e="legal"]');return (i&&i.value.trim())||'SOS Care'};
+ const inputs=[...document.querySelectorAll('[data-ce]')],box=[...document.querySelectorAll('input[name=cpaysched]')];
+ const set=(k,t,blank)=>root.querySelectorAll('[data-c="'+k+'"]').forEach(e=>{e.textContent=t||blank||'';e.classList.toggle('empty',!t)});
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}}
+ function apply(){
+  const date=V.date||today(),start=V.start||today();
+  set('date',fmtDate(date));set('start',fmtDate(start));set('client',V.client.trim()||clientName());set('va',V.va.trim(),'[ VA full name ]');
+  set('title',V.title.trim(),'[ Job title ]');
+  const ul=root.querySelector('[data-c="duties"]');ul.textContent='';const lines=V.duties.split('\n').map(l=>l.replace(/^[\s•\-*]+/,'').trim()).filter(Boolean);
+  (lines.length?lines:['[ Job description ]']).forEach(l=>{const li=document.createElement('li');const sp=document.createElement('span');sp.className='fx'+(lines.length?'':' empty');sp.textContent=l;li.append(sp);ul.append(li)});
+  const r=parseFloat(String(V.rate).replace(/[^0-9.]/g,'')),h=parseFloat(V.hrs),ok=isFinite(r),semi=V.sched==='semimonthly';
+  const money=n=>V.cur+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  set('rate',ok?money(r):'','[ rate ]');
+  const ph=isFinite(h)?(semi?h*52/24:h*2):null;
+  set('plbl',semi?'Semi-Monthly':'Bi-Weekly');set('phrs',ph!==null?String(Math.round(ph*100)/100):'','[ hours ]');set('pamt',ok&&ph!==null?money(r*ph):'','[ amount ]');
+  set('sched',semi?'15th and 30th – invoiced twice a month on the 15th and the 30th (24 invoices a year). In February, the second invoice is issued on the last day of the month.':'Bi-weekly – invoiced every second Friday (26 invoices a year).');
+  box.forEach(b=>b.checked=b.value===V.sched);
+ }
+ function fill(){inputs.forEach(i=>{const k=i.dataset.ce;i.value=(k==='date'||k==='start')?(V[k]||today()):(k==='client'?(V.client||clientName()):V[k])})}
+ inputs.forEach(i=>i.addEventListener('input',()=>{V[i.dataset.ce]=i.value;save();apply()}));
+ box.forEach(b=>b.addEventListener('change',()=>{V.sched=b.checked?b.value:(b.value==='biweekly'?'semimonthly':'biweekly');save();apply()}));
+ // pick a job from the client agreement
+ const pick=document.getElementById('c-pick');
+ function jobs(){const out=[];const t=document.querySelector('[data-e="r1"]'),d=document.querySelector('[data-e="d1"]');if(t)out.push({n:1,t:t.value,d:d?d.value:''});(window.extraJobs||[]).forEach((j,i)=>out.push({n:i+2,t:j.t||'',d:j.d||''}));return out}
+ function fillPick(){const keep=pick.value;pick.length=1;jobs().forEach(j=>{const o=document.createElement('option');o.value=j.n;o.textContent='VA '+j.n+' · '+(j.t.trim()||'(no title yet)');pick.append(o)});pick.value=keep}
+ pick.addEventListener('focus',fillPick);pick.addEventListener('mousedown',fillPick);
+ pick.addEventListener('change',()=>{const j=jobs().find(x=>String(x.n)===pick.value);if(!j)return;V.title=j.t;V.duties=j.d.split(/;\s*|\n/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).join('\n');save();fill();apply()});
+ document.getElementById('ced-reset').addEventListener('click',()=>{if(!confirm('Put back the original contractor agreement details?'))return;V=Object.assign({},D);try{localStorage.removeItem(KEY)}catch(e){}fill();apply()});
+ document.querySelector('[data-e="legal"]')?.addEventListener('input',()=>{if(!V.client){fill();apply()}});
+ fillPick();fill();apply()})();
 </script>
 </body></html>
