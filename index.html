@@ -288,7 +288,7 @@ body.edited .printbtn{display:inline-flex}
 <p><b>4.1 Rate.</b> Clovers will pay the VA for the Services at a rate of <span class="fx" data-c="rate">$3.00</span> per hour, as indicated below. This compensation is payable and due upon receipt of the VA's invoice.</p>
 <p class="schedline"><b>Invoice schedule:</b> <span data-c="sched">Bi-weekly – invoiced every second Friday (26 invoices a year).</span></p>
 <div class="tw"><table><thead><tr><th>Description</th><th>Hours</th><th>Rate</th><th><span data-c="plbl">Bi-Weekly</span> Hours</th><th><span data-c="plbl">Bi-Weekly</span> Rate</th></tr></thead>
-<tbody><tr><td><span class="fx" data-c="title">Receptionist</span></td><td>1 hour</td><td><span class="fx" data-c="rate">$3.00</span>/hr</td><td><span data-c="phrs">80</span> hours</td><td><span data-c="pamt">$240.00</span></td></tr></tbody></table></div>
+<tbody><tr><td><span class="fx" data-c="title">Receptionist</span></td><td>1 hour</td><td><span class="fx" data-c="rate">$3.00</span>/hr</td><td><span data-c="phrs">80</span> hours<br><small data-c="pbasis">2 weeks × 5 = 10 working days × 8-hour shift</small></td><td><span data-c="pamt">$240.00</span></td></tr></tbody></table></div>
 <p><b>4.2 Hours paid.</b> The VA is paid for hours actually worked, as recorded in Clovers' time clock. Hours beyond the VA's agreed hours are worked only when approved in writing beforehand, and are paid on the next invoice.</p>
 <p><b>4.3 Leave and absences.</b></p>
 <ol class="alpha"><li><b>Sick leave.</b> The VA will notify both the Client and Clovers as early as possible before the start of a shift the VA cannot work. Hours not worked may result in a deduction from pay.</li><li><b>Undertime.</b> The VA will notify both the Client and Clovers of any late start, early finish, or break beyond what was agreed. Hours not worked may result in a deduction from pay.</li><li><b>Vacation leave.</b> The VA will request vacation leave from both the Client and Clovers at least two (2) weeks before the requested date or dates. Because the VA is an independent contractor and not a full-time direct employee, the VA is not entitled to standard employee benefits, and leave not granted as paid leave under Section 4.4 is unpaid.</li></ol>
@@ -493,8 +493,8 @@ function toast(m){const t=document.getElementById("toast");t.textContent=m;t.cla
   const r=parseFloat(String(V.rate).replace(/[^0-9.]/g,'')),sh=parseFloat(V.shift),h=sh*5,ok=isFinite(r),semi=V.sched==='semimonthly';
   const money=n=>V.cur+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   set('rate',ok?money(r):'','[ rate ]');
-  const ph=isFinite(h)?(semi?h*52/24:h*2):null;
-  set('plbl',semi?'Semi-Monthly':'Bi-Weekly');set('hrs',isFinite(h)?String(Math.round(h*100)/100):'','[ hours ]');set('shift',isFinite(sh)?String(sh):'','[ shift ]');set('phrs',ph!==null?String(Math.round(ph*100)/100):'','[ hours ]');set('pamt',ok&&ph!==null?money(r*ph):'','[ amount ]');
+  const pd=semi?11:10,ph=isFinite(sh)?sh*pd:null;
+  set('plbl',semi?'Semi-Monthly':'Bi-Weekly');set('hrs',isFinite(h)?String(Math.round(h*100)/100):'','[ hours ]');set('shift',isFinite(sh)?String(sh):'','[ shift ]');set('phrs',ph!==null?String(Math.round(ph*100)/100):'','[ hours ]');set('pbasis',(semi?'22 working days a month ÷ 2 cut-offs = 11':'2 weeks × 5 = 10')+' working days × '+(isFinite(sh)?sh:'[ shift ]')+'-hour shift');set('pamt',ok&&ph!==null?money(r*ph):'','[ amount ]');
   set('sched',semi?'15th and 30th – invoiced twice a month on the 15th and the 30th (24 invoices a year). In February, the second invoice is issued on the last day of the month.':'Bi-weekly – invoiced every second Friday (26 invoices a year).');
   box.forEach(b=>b.checked=b.value===V.sched);
  }
