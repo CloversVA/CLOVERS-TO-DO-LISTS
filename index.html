@@ -461,6 +461,10 @@ function toast(m){const t=document.getElementById("toast");t.textContent=m;t.cla
  // One-time: SOS Care Now payroll runs on the 15th and 30th.
  (function(){const f='clovers-seed-sos-semimonthly-1';try{if(localStorage.getItem(f))return}catch(e){return}
   [['hr','send payroll: sos care now'],['owner','payroll for sos']].forEach(([k,x])=>{const v=load(k);v.forEach(it=>{if(it.text.toLowerCase()===x)it.repeat='semimonthly'});save(k,v)});try{localStorage.setItem(f,'1')}catch(e){}})();
+ // One-time: monthly tax tasks for the owner.
+ (function(){const f='clovers-seed-owner-tax-1';try{if(localStorage.getItem(f))return}catch(e){return}
+  const L=['Collect receipts','Enter receipts in the tax tracker','Prepare tax declaration'];const v=load('owner'),t=iso(today());
+  L.forEach(x=>{if(!v.some(y=>y.text.toLowerCase()===x.toLowerCase()))v.push({text:x,done:false,added:t,group:'Money',repeat:'monthly'})});save('owner',v);try{localStorage.setItem(f,'1')}catch(e){}})();
  // One-time: sort the owner tasks into groups and set which ones repeat.
  (function(){const f='clovers-seed-owner-groups-1';try{if(localStorage.getItem(f))return}catch(e){return}
   const M={'post little adventure episode':['Marketing','weekly'],'linkedin connect':['Marketing','daily'],'follow up with theresa green':['Clients'],'checklist for new clients':['Clients'],'weekly cash review':['Money','weekly'],'payroll for sos':['Money','semimonthly'],'sop for contract update (karla)':['Systems']};
