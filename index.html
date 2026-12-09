@@ -114,6 +114,13 @@ img.cal{display:block;width:100%;height:auto;margin:6px 0 14px}
 .todo-list li.is-done label{text-decoration:line-through;color:var(--muted)}
 .todo-list .del{font:inherit;background:none;border:0;color:#a3261b;cursor:pointer;padding:6px 8px;border-radius:6px;font-size:14px}
 .todo-list .del:hover{background:#fbeceb}
+.todo-add select{font:inherit;padding:8px 10px;border:1px solid #BFD0B4;border-radius:8px;min-height:44px;background:#fff;color:var(--ink)}
+.todo-add.has-opts{flex-wrap:wrap}.todo-add.has-opts input{flex:1 1 260px}
+.todo-list li.grp{display:block;border-bottom:0;padding:18px 4px 4px;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--g)}
+.todo-list li.grp:first-child{padding-top:0}
+.todo-list .tag{display:inline-block;margin-left:8px;font-size:12.5px;line-height:1.4;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--g);font-weight:600;vertical-align:1px}
+.todo-list .tag.old{background:#fff3d6;color:#7a4b00}
+.todo-list .mv{font:inherit;font-size:13.5px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--muted);max-width:120px}
 .todo-meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:14px}
 .empty{color:var(--muted);padding:8px 4px}
 @media (max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;padding:12px;display:flex;gap:6px;overflow-x:auto}.side .brand,.side .grp{display:none}.side [role=tablist]{display:flex;gap:6px}.tab{white-space:nowrap;width:auto;margin:0;border-left:0;border-bottom:3px solid transparent}.tab[aria-selected="true"]{border-bottom-color:var(--g)}}
@@ -355,7 +362,7 @@ body.edited .printbtn{display:inline-flex}
 <div class="pane" id="pane-owner" role="tabpanel" aria-labelledby="t-owner" hidden>
  <header class="ph"><div class="in"><h1>Owner To-Do List</h1><p>Tasks for the business owner.</p></div></header>
  <div class="pbody"><div class="card2">
-  <form class="todo-add" data-list="owner"><label class="sr" for="in-owner" style="position:absolute;left:-9999px">New task</label><input id="in-owner" type="text" placeholder="Add a task and press Enter" autocomplete="off"><button class="btn go" type="submit">Add</button></form>
+  <form class="todo-add has-opts" data-list="owner" data-groups="Marketing,Clients,Money,Systems,Other"><label class="sr" for="in-owner" style="position:absolute;left:-9999px">New task</label><input id="in-owner" type="text" placeholder="Add a task and press Enter" autocomplete="off"><label class="sr" for="grp-owner" style="position:absolute;left:-9999px">Group</label><select id="grp-owner" name="group"><option>Marketing</option><option>Clients</option><option>Money</option><option>Systems</option><option selected>Other</option></select><label class="sr" for="rep-owner" style="position:absolute;left:-9999px">Repeats</label><select id="rep-owner" name="repeat"><option value="">One-time</option><option value="daily">Every day</option><option value="weekly">Every week</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Every month</option></select><button class="btn go" type="submit">Add</button></form>
   <ul class="todo-list" id="list-owner"></ul>
   <div class="todo-meta"><span id="count-owner"></span><button type="button" class="linkbtn" data-clear="owner">Remove completed</button></div>
  </div><p class="paper">Tasks are saved in this browser on this device.</p></div>
@@ -376,18 +383,45 @@ function toast(m){const t=document.getElementById("toast");t.textContent=m;t.cla
  try{const s=localStorage.getItem('clovers-tab');const t=s&&document.getElementById(s);if(t)show(t)}catch(e){}
  function load(k){try{return JSON.parse(localStorage.getItem('clovers-todo-'+k))||[]}catch(e){return[]}}
  function save(k,v){try{localStorage.setItem('clovers-todo-'+k,JSON.stringify(v))}catch(e){}}
- function render(k){const items=load(k),ul=document.getElementById('list-'+k);ul.innerHTML='';
+ const DAY=864e5;
+ function today(){const d=new Date();d.setHours(0,0,0,0);return d}
+ function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+ function weekStart(d){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+ const REP={daily:'Every day',weekly:'Every week',biweekly:'Every 2 weeks',monthly:'Every month'};
+ // A repeating task that was checked off comes back unchecked when its next period starts.
+ function due(it){if(!it.repeat||!it.done||!it.doneOn)return false;const d=parse(it.doneOn),t=today();
+  if(it.repeat==='daily')return t>d;
+  if(it.repeat==='weekly')return weekStart(t)>weekStart(d);
+  if(it.repeat==='biweekly')return t-weekStart(d)>=14*DAY;
+  if(it.repeat==='monthly')return t.getFullYear()*12+t.getMonth()>d.getFullYear()*12+d.getMonth();return false}
+ function refresh(k){const v=load(k);let ch=false;const t=iso(today());
+  v.forEach(it=>{if(!it.added){it.added=t;ch=true}if(due(it)){it.done=false;delete it.doneOn;it.added=t;ch=true}});if(ch)save(k,v);return v}
+ function groupsOf(k){const f=document.querySelector('.todo-add[data-list="'+k+'"]');return f&&f.dataset.groups?f.dataset.groups.split(','):null}
+ function fmt(s){return parse(s).toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+ function render(k){const items=refresh(k),ul=document.getElementById('list-'+k),G=groupsOf(k),t=iso(today());ul.innerHTML='';
   if(!items.length){const li=document.createElement('li');li.className='empty';li.textContent='No tasks yet.';ul.appendChild(li)}
-  items.forEach((it,i)=>{const li=document.createElement('li');if(it.done)li.className='is-done';const id='cb-'+k+'-'+i;
-   const cb=document.createElement('input');cb.type='checkbox';cb.id=id;cb.checked=!!it.done;cb.addEventListener('change',()=>{const v=load(k);v[i].done=cb.checked;save(k,v);render(k)});
+  const row=(it,i)=>{const li=document.createElement('li');if(it.done)li.className='is-done';const id='cb-'+k+'-'+i;
+   const cb=document.createElement('input');cb.type='checkbox';cb.id=id;cb.checked=!!it.done;cb.addEventListener('change',()=>{const v=load(k);v[i].done=cb.checked;if(cb.checked)v[i].doneOn=iso(today());else delete v[i].doneOn;save(k,v);render(k)});
    const lb=document.createElement('label');lb.htmlFor=id;lb.textContent=it.text;
+   if(it.repeat&&REP[it.repeat]){const s=document.createElement('span');s.className='tag';s.textContent='↻ '+REP[it.repeat];lb.appendChild(s)}
+   if(!it.done&&it.added&&it.added<t){const s=document.createElement('span');s.className='tag old';s.textContent='Carried over from '+fmt(it.added);lb.appendChild(s)}
+   li.append(cb,lb);
+   if(G){const mv=document.createElement('select');mv.className='mv';mv.setAttribute('aria-label','Move task to group: '+it.text);G.forEach(g=>{const o=document.createElement('option');o.textContent=g;if((it.group||'Other')===g)o.selected=true;mv.appendChild(o)});mv.addEventListener('change',()=>{const v=load(k);v[i].group=mv.value;save(k,v);render(k)});li.appendChild(mv)}
    const del=document.createElement('button');del.type='button';del.className='del';del.textContent='Delete';del.setAttribute('aria-label','Delete task: '+it.text);del.addEventListener('click',()=>{const v=load(k);v.splice(i,1);save(k,v);render(k)});
-   li.append(cb,lb,del);ul.appendChild(li)});
+   li.appendChild(del);return li};
+  const order=items.map((it,i)=>i).sort((a,b)=>{const A=items[a],B=items[b];if(!!A.done!==!!B.done)return A.done?1:-1;const ca=!A.done&&A.added<t,cb=!B.done&&B.added<t;if(ca!==cb)return ca?-1:1;return a-b});
+  if(G){G.forEach(g=>{const idx=order.filter(i=>(items[i].group||'Other')===g);if(!idx.length)return;const h=document.createElement('li');h.className='grp';h.textContent=g;ul.appendChild(h);idx.forEach(i=>ul.appendChild(row(items[i],i)))})}
+  else order.forEach(i=>ul.appendChild(row(items[i],i)));
   const left=items.filter(x=>!x.done).length;document.getElementById('count-'+k).textContent=items.length?left+' of '+items.length+' left':''}
  (function(){const SEEDS={'owner-2026-12-09':['owner',['Post Little Adventure episode','LinkedIn connect','Follow up with Theresa Green','SOP for contract update (Karla)','Weekly cash review','Checklist for new clients','Payroll for SOS','To-do list: automate copying yesterday\'s pending tasks']]};
   Object.keys(SEEDS).forEach(id=>{const f='clovers-seed-'+id;try{if(localStorage.getItem(f))return}catch(e){return}const [k,list]=SEEDS[id];const v=load(k);list.forEach(t=>{if(!v.some(x=>x.text.toLowerCase()===t.toLowerCase()))v.push({text:t,done:false})});save(k,v);try{localStorage.setItem(f,'1')}catch(e){}})})();
- document.querySelectorAll('.todo-add').forEach(f=>{const k=f.dataset.list;render(k);f.addEventListener('submit',e=>{e.preventDefault();const inp=f.querySelector('input');const t=inp.value.trim();if(!t)return;const v=load(k);v.push({text:t,done:false});save(k,v);inp.value='';render(k)})});
- document.querySelectorAll('[data-clear]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.clear;save(k,load(k).filter(x=>!x.done));render(k)}));
+ // One-time: sort the owner tasks into groups and set which ones repeat.
+ (function(){const f='clovers-seed-owner-groups-1';try{if(localStorage.getItem(f))return}catch(e){return}
+  const M={'post little adventure episode':['Marketing','weekly'],'linkedin connect':['Marketing','daily'],'follow up with theresa green':['Clients'],'checklist for new clients':['Clients'],'weekly cash review':['Money','weekly'],'payroll for sos':['Money','biweekly'],'sop for contract update (karla)':['Systems']};
+  const v=load('owner');v.forEach(it=>{const m=M[it.text.toLowerCase()];if(m&&!it.group){it.group=m[0];if(m[1])it.repeat=m[1]}if(/automate copying yesterday/i.test(it.text)){it.group='Systems';it.done=true;it.doneOn=iso(today())}});save('owner',v);try{localStorage.setItem(f,'1')}catch(e){}})();
+ document.querySelectorAll('.todo-add').forEach(f=>{const k=f.dataset.list;render(k);f.addEventListener('submit',e=>{e.preventDefault();const inp=f.querySelector('input');const t=inp.value.trim();if(!t)return;const v=load(k);const it={text:t,done:false,added:iso(today())};const g=f.querySelector('select[name=group]'),r=f.querySelector('select[name=repeat]');if(g)it.group=g.value;if(r&&r.value)it.repeat=r.value;v.push(it);save(k,v);inp.value='';render(k)})});
+ document.querySelectorAll('[data-clear]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.clear;save(k,load(k).filter(x=>!x.done||x.repeat));render(k)}));
 })();
 </script>
 <script>
