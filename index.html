@@ -384,6 +384,8 @@ function toast(m){const t=document.getElementById("toast");t.textContent=m;t.cla
    const del=document.createElement('button');del.type='button';del.className='del';del.textContent='Delete';del.setAttribute('aria-label','Delete task: '+it.text);del.addEventListener('click',()=>{const v=load(k);v.splice(i,1);save(k,v);render(k)});
    li.append(cb,lb,del);ul.appendChild(li)});
   const left=items.filter(x=>!x.done).length;document.getElementById('count-'+k).textContent=items.length?left+' of '+items.length+' left':''}
+ (function(){const SEEDS={'owner-2026-12-09':['owner',['Post Little Adventure episode','LinkedIn connect','Follow up with Theresa Green','SOP for contract update (Karla)','Weekly cash review','Checklist for new clients','Payroll for SOS','To-do list: automate copying yesterday\'s pending tasks']]};
+  Object.keys(SEEDS).forEach(id=>{const f='clovers-seed-'+id;try{if(localStorage.getItem(f))return}catch(e){return}const [k,list]=SEEDS[id];const v=load(k);list.forEach(t=>{if(!v.some(x=>x.text.toLowerCase()===t.toLowerCase()))v.push({text:t,done:false})});save(k,v);try{localStorage.setItem(f,'1')}catch(e){}})})();
  document.querySelectorAll('.todo-add').forEach(f=>{const k=f.dataset.list;render(k);f.addEventListener('submit',e=>{e.preventDefault();const inp=f.querySelector('input');const t=inp.value.trim();if(!t)return;const v=load(k);v.push({text:t,done:false});save(k,v);inp.value='';render(k)})});
  document.querySelectorAll('[data-clear]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.clear;save(k,load(k).filter(x=>!x.done));render(k)}));
 })();
