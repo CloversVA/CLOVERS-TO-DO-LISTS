@@ -469,6 +469,9 @@ function toast(m){const t=document.getElementById("toast");t.textContent=m;t.cla
  (function(){const f='clovers-seed-hr-tax-1';try{if(localStorage.getItem(f))return}catch(e){return}
   const L=['Collect receipts','Enter receipts in the tax tracker','Prepare tax declaration'];const v=load('hr'),t=iso(today());
   L.forEach(x=>{if(!v.some(y=>y.text.toLowerCase()===x.toLowerCase()))v.push({text:x,done:false,added:t,group:'Tax',repeat:'monthly'})});save('hr',v);try{localStorage.setItem(f,'1')}catch(e){}})();
+ // One-time: Clover's Little Blessings for the owner.
+ (function(){const f='clovers-seed-owner-blessings-1';try{if(localStorage.getItem(f))return}catch(e){return}
+  const x="Clover's Little Blessings";const v=load('owner');if(!v.some(y=>y.text.toLowerCase()===x.toLowerCase()))v.push({text:x,done:false,added:iso(today()),group:'Marketing',repeat:'weekly'});save('owner',v);try{localStorage.setItem(f,'1')}catch(e){}})();
  // One-time: sort the owner tasks into groups and set which ones repeat.
  (function(){const f='clovers-seed-owner-groups-1';try{if(localStorage.getItem(f))return}catch(e){return}
   const M={'post little adventure episode':['Marketing','weekly'],'linkedin connect':['Marketing','daily'],'follow up with theresa green':['Clients'],'checklist for new clients':['Clients'],'weekly cash review':['Money','weekly'],'payroll for sos':['Money','semimonthly'],'sop for contract update (karla)':['Systems']};
