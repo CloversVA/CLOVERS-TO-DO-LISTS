@@ -38,6 +38,7 @@ main{max-width:860px;margin:0 auto;padding:6px 20px 40px}
 .doc ol.alpha{list-style-type:lower-alpha}.doc ol.roman{list-style-type:lower-roman}.cmain{max-width:860px;margin:0 auto;padding:22px 20px 40px}#contractor table.sig{table-layout:fixed}.doc .blank{display:inline-block;min-width:220px;border-bottom:1px solid #1A2B1E;height:1.1em;vertical-align:baseline}.doc .blank.short{min-width:140px}
 .doc mark{background:#fff3a3;padding:0 2px}
 .tw{overflow-x:auto;margin:6px 0 16px}
+#c-semibody tr.tot td{font-weight:700}
 .doc table{border-collapse:collapse;width:100%;font-size:15px}
 .doc th,.doc td{border:1px solid #BFD0B4;padding:7px 9px;text-align:left;vertical-align:top}
 .doc thead th{background:var(--g);color:#fff}
@@ -253,7 +254,7 @@ body.edited .printbtn{display:inline-flex}
   <fieldset><legend>Rate paid to the VA</legend><div class="eg">
    <label>Currency<select data-ce="cur"><option value="$">$ – US dollar (USD)</option><option value="₱">₱ – Philippine peso (PHP)</option></select></label>
    <label>Rate per hour<span>Enter the amount; the $ or ₱ sign is added for you</span><input type="text" inputmode="decimal" data-ce="rate" placeholder="e.g. 3.00"></label>
-   <label>Hours per shift<span>Scheduled Hours = shift × 5 working days</span><input type="number" min="0" step="0.25" inputmode="decimal" data-ce="shift"></label>
+   <label>Hours per shift<span>Pay counts the Mon–Fri days in each pay period</span><input type="number" min="0" step="0.25" inputmode="decimal" data-ce="shift"></label>
   </div></fieldset>
   <fieldset class="paysched"><legend>Invoice schedule <span>(tick one)</span></legend>
    <label><input type="checkbox" name="cpaysched" value="biweekly"> <span><b>Bi-weekly</b> – invoiced every second Friday (26 invoices a year).</span></label>
@@ -287,8 +288,10 @@ body.edited .printbtn{display:inline-flex}
 <h2>4. Pay and invoicing</h2>
 <p><b>4.1 Rate.</b> Clovers will pay the VA for the Services at a rate of <span class="fx" data-c="rate">$3.00</span> per hour, as indicated below. This compensation is payable and due upon receipt of the VA's invoice.</p>
 <p class="schedline"><b>Invoice schedule:</b> <span data-c="sched">Bi-weekly – invoiced every second Friday (26 invoices a year).</span></p>
-<div class="tw"><table><thead><tr><th>Description</th><th>Hours</th><th>Rate</th><th><span data-c="plbl">Bi-Weekly</span> Hours</th><th><span data-c="plbl">Bi-Weekly</span> Rate</th></tr></thead>
-<tbody><tr><td><span class="fx" data-c="title">Receptionist</span></td><td>1 hour</td><td><span class="fx" data-c="rate">$3.00</span>/hr</td><td><span data-c="phrs">80</span> hours<br><small data-c="pbasis">2 weeks × 5 = 10 working days × 8-hour shift</small></td><td><span data-c="pamt">$240.00</span></td></tr></tbody></table></div>
+<div class="tw" id="c-biw"><table><thead><tr><th>Description</th><th>Hours</th><th>Rate</th><th>Bi-Weekly Hours</th><th>Bi-Weekly Rate</th></tr></thead>
+<tbody><tr><td><span class="fx" data-c="title">Receptionist</span></td><td>1 hour</td><td><span class="fx" data-c="rate">$3.00</span>/hr</td><td><span data-c="phrs">80</span> hours</td><td><span data-c="pamt">$240.00</span></td></tr></tbody></table></div>
+<div id="c-semi" hidden><p style="margin:6px 0 4px">Each cut-off is paid for the working days (Monday to Friday) that fall inside it, so the amount changes from month to month. Illustration for a 30-day month and a 31-day month:</p>
+<div class="tw"><table><thead><tr><th>Cut-off</th><th>Working days (Mon–Fri)</th><th>Hours</th><th>Amount</th></tr></thead><tbody id="c-semibody"></tbody></table></div></div>
 <p><b>4.2 Hours paid.</b> The VA is paid for hours actually worked, as recorded in Clovers' time clock. Hours beyond the VA's agreed hours are worked only when approved in writing beforehand, and are paid on the next invoice.</p>
 <p><b>4.3 Leave and absences.</b></p>
 <ol class="alpha"><li><b>Sick leave.</b> The VA will notify both the Client and Clovers as early as possible before the start of a shift the VA cannot work. Hours not worked may result in a deduction from pay.</li><li><b>Undertime.</b> The VA will notify both the Client and Clovers of any late start, early finish, or break beyond what was agreed. Hours not worked may result in a deduction from pay.</li><li><b>Vacation leave.</b> The VA will request vacation leave from both the Client and Clovers at least two (2) weeks before the requested date or dates. Because the VA is an independent contractor and not a full-time direct employee, the VA is not entitled to standard employee benefits, and leave not granted as paid leave under Section 4.4 is unpaid.</li></ol>
@@ -331,8 +334,8 @@ body.edited .printbtn{display:inline-flex}
 <tr><td>Role</td><td><span class="fx" data-c="title">Receptionist</span> (duties in Section 3.1)</td></tr>
 <tr><td>Effective Date</td><td><span class="fx" data-c="start"></span></td></tr>
 <tr><td>Hourly rate</td><td><span class="fx" data-c="rate">$3.00</span> per hour (Section 4.1)</td></tr>
-<tr><td>Scheduled Hours</td><td><span data-c="hrs">40</span> hours per week (<span class="fx" data-c="shift">8</span>-hour shift × 5 working days) (Section 3.5)</td></tr>
-<tr><td>Pay per period</td><td><span data-c="phrs">80</span> hours, <span data-c="pamt">$240.00</span> (<span data-c="plbl">Bi-Weekly</span>)</td></tr>
+<tr><td>Scheduled Hours</td><td><span class="fx" data-c="shift">8</span>-hour shift, Monday to Friday (Section 3.5)</td></tr>
+<tr><td>Pay per period</td><td><span data-c="pper">80 hours, $240.00 (Bi-Weekly)</span></td></tr>
 <tr><td>Invoice schedule</td><td><span data-c="sched">Bi-weekly – invoiced every second Friday (26 invoices a year).</span> Payment is due upon receipt of the VA's invoice.</td></tr>
 <tr><td>Reporting</td><td>Time clock records for every shift and an End-of-Day Report every shift (Section 3.6)</td></tr>
 <tr><td>Leave</td><td>Notify both the Client and Clovers; vacation requests at least 2 weeks ahead; unpaid unless granted as paid leave (Sections 4.3 and 4.4)</td></tr>
@@ -493,8 +496,23 @@ function toast(m){const t=document.getElementById("toast");t.textContent=m;t.cla
   const r=parseFloat(String(V.rate).replace(/[^0-9.]/g,'')),sh=parseFloat(V.shift),h=sh*5,ok=isFinite(r),semi=V.sched==='semimonthly';
   const money=n=>V.cur+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   set('rate',ok?money(r):'','[ rate ]');
-  const pd=semi?11:10,ph=isFinite(sh)?sh*pd:null;
-  set('plbl',semi?'Semi-Monthly':'Bi-Weekly');set('hrs',isFinite(h)?String(Math.round(h*100)/100):'','[ hours ]');set('shift',isFinite(sh)?String(sh):'','[ shift ]');set('phrs',ph!==null?String(Math.round(ph*100)/100):'','[ hours ]');set('pbasis',(semi?'22 working days a month ÷ 2 cut-offs = 11':'2 weeks × 5 = 10')+' working days × '+(isFinite(sh)?sh:'[ shift ]')+'-hour shift');set('pamt',ok&&ph!==null?money(r*ph):'','[ amount ]');
+  const rd=x=>String(Math.round(x*100)/100),okS=isFinite(sh),ph=okS?sh*10:null;
+  set('hrs',isFinite(h)?rd(h):'','[ hours ]');set('shift',okS?String(sh):'','[ shift ]');set('phrs',ph!==null?rd(ph):'','[ hours ]');set('pamt',ok&&ph!==null?money(r*ph):'','[ amount ]');
+  root.querySelector('#c-biw').hidden=semi;root.querySelector('#c-semi').hidden=!semi;
+  // semi-monthly: count the Mon–Fri days in 1st–15th and 16th–end for the first 30-day and first 31-day month from the Effective Date
+  const wd=(y,m,a,b)=>{let n=0;for(let d=a;d<=b;d++){const w=new Date(y,m,d).getDay();if(w>0&&w<6)n++}return n};
+  const[sy,sm]=start.split('-').map(Number);let Y=sy,M=sm-1;const ex=[];const seen={};
+  for(let i=0;i<24&&ex.length<2;i++){const L=new Date(Y,M+1,0).getDate();if((L===30||L===31)&&!seen[L]){seen[L]=1;ex.push([Y,M,L])}if(++M>11){M=0;Y++}}
+  const tb=root.querySelector('#c-semibody');tb.textContent='';
+  const row=(cells,cls)=>{const tr=document.createElement('tr');if(cls)tr.className=cls;cells.forEach((c,i)=>{const td=document.createElement('td');if(c&&c.span){td.colSpan=c.span;const b=document.createElement('b');b.textContent=c.t;td.append(b)}else td.textContent=c;tr.append(td)});tb.append(tr)};
+  ex.forEach(([y,m,L])=>{const mn=new Date(y,m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+   row([{span:4,t:mn+' ('+L+'-day month)'}]);
+   let td=0,th=0;
+   [[1,15],[16,L]].forEach(([a,b])=>{const d=wd(y,m,a,b),hh=okS?d*sh:null;td+=d;if(hh!==null)th+=hh;
+    const lbl=new Date(y,m,a).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' – '+new Date(y,m,b).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    row([lbl,String(d),hh!==null?rd(hh)+' hours':'[ hours ]',ok&&hh!==null?money(r*hh):'[ amount ]'])});
+   row(['Month total',String(td),okS?rd(th)+' hours':'[ hours ]',ok&&okS?money(r*th):'[ amount ]'],'tot')});
+  set('pper',semi?'Hours for the working days (Mon–Fri) in each cut-off, 1st–15th and 16th–end of month; see the illustration in Section 4.1':(ph!==null?rd(ph)+' hours, ':'')+(ok&&ph!==null?money(r*ph):'')+' (Bi-Weekly)','[ pay per period ]');
   set('sched',semi?'15th and 30th – invoiced twice a month on the 15th and the 30th (24 invoices a year). In February, the second invoice is issued on the last day of the month.':'Bi-weekly – invoiced every second Friday (26 invoices a year).');
   box.forEach(b=>b.checked=b.value===V.sched);
  }
