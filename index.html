@@ -110,17 +110,31 @@ img.cal{display:block;width:100%;height:auto;margin:6px 0 14px}
 .todo-list li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
 .todo-list li:last-child{border-bottom:0}
 .todo-list input[type=checkbox]{width:20px;height:20px;accent-color:var(--g);flex:none}
-.todo-list label{flex:1;cursor:pointer}
+.todo-list label{flex:1 1 0;min-width:0;cursor:pointer;overflow-wrap:anywhere}
 .todo-list li.is-done label{text-decoration:line-through;color:var(--muted)}
 .todo-list .del{font:inherit;background:none;border:0;color:#a3261b;cursor:pointer;padding:6px 8px;border-radius:6px;font-size:14px}
 .todo-list .del:hover{background:#fbeceb}
 .todo-add select{font:inherit;padding:8px 10px;border:1px solid #BFD0B4;border-radius:8px;min-height:44px;background:#fff;color:var(--ink)}
 .todo-add.has-opts{flex-wrap:wrap}.todo-add.has-opts input{flex:1 1 260px}
-.todo-list li.grp{display:block;border-bottom:0;padding:18px 4px 4px;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--g)}
+.todo-list li{flex-wrap:wrap}
+.todo-list li.grp{display:block;border-bottom:0;padding:16px 0 2px}
 .todo-list li.grp:first-child{padding-top:0}
+.grp-h{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--g);background:none;border:0;padding:6px 4px;cursor:pointer;text-align:left;border-radius:6px}
+.grp-h:hover{background:var(--soft)}.grp-h:focus-visible,.more:focus-visible{outline:3px solid #B5D57A;outline-offset:1px}
+.grp-h .car{display:inline-block;transition:transform .15s;font-size:10px}.grp-h[aria-expanded=false] .car{transform:rotate(-90deg)}
+.grp-h .n{font-family:var(--body);font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);font-size:13.5px}
+.todo-list li.grp.today .grp-h{color:#7a4b00}
+.todo-list li.grp.done-h{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.todo-list li.grp.done-h .grp-h{color:var(--muted)}
 .todo-list .tag{display:inline-block;margin-left:8px;font-size:12.5px;line-height:1.4;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--g);font-weight:600;vertical-align:1px}
-.todo-list .tag.old{background:#fff3d6;color:#7a4b00}
-.todo-list .mv{font:inherit;font-size:13.5px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--muted);max-width:120px}
+.todo-list .tag.old{background:#fff3d6;color:#7a4b00}.todo-list .tag.late{background:#fbeceb;color:#a3261b}.todo-list .tag.star{background:#fff3d6;color:#7a4b00}
+.more{font:inherit;font-size:18px;line-height:1;background:none;border:1px solid transparent;color:var(--muted);cursor:pointer;padding:4px 10px;border-radius:6px;min-height:32px}
+.more:hover,.more[aria-expanded=true]{background:var(--soft);border-color:var(--line);color:var(--g)}
+.todo-list .acts{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 0 2px 30px;margin:0}
+.todo-list .acts .lk{font:inherit;font-size:14px;background:#fff;border:1px solid var(--line);color:var(--g);font-weight:600;cursor:pointer;padding:4px 10px;border-radius:6px}
+.todo-list .acts .lk:hover{background:var(--soft)}
+.todo-list .mv{font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.todo-list li.empty{color:var(--muted);border-bottom:0}
 .todo-meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:14px}
 .empty{color:var(--muted);padding:8px 4px}
 @media (max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;padding:12px;display:flex;gap:6px;overflow-x:auto}.side .brand,.side .grp{display:none}.side [role=tablist]{display:flex;gap:6px}.tab{white-space:nowrap;width:auto;margin:0;border-left:0;border-bottom:3px solid transparent}.tab[aria-selected="true"]{border-bottom-color:var(--g)}}
@@ -402,21 +416,42 @@ function toast(m){const t=document.getElementById("toast");t.textContent=m;t.cla
   v.forEach(it=>{if(!it.added){it.added=t;ch=true}if(due(it)){it.done=false;delete it.doneOn;it.added=t;ch=true}});if(ch)save(k,v);return v}
  function groupsOf(k){const f=document.querySelector('.todo-add[data-list="'+k+'"]');return f&&f.dataset.groups?f.dataset.groups.split(','):null}
  function fmt(s){return parse(s).toLocaleDateString(undefined,{month:'short',day:'numeric'})}
- function render(k){const items=refresh(k),ul=document.getElementById('list-'+k),G=groupsOf(k),t=iso(today());ul.innerHTML='';
-  if(!items.length){const li=document.createElement('li');li.className='empty';li.textContent='No tasks yet.';ul.appendChild(li)}
+ const OPEN={},SHOWDONE={};
+ function collapsed(k){try{return JSON.parse(localStorage.getItem('clovers-collapsed-'+k))||[]}catch(e){return[]}}
+ function dueOf(it){return it.repeat==='semimonthly'&&!it.done?payOnOrAfter(parse(it.added||iso(today()))):null}
+ // Today: daily tasks, tasks you put on Today, and dated tasks due within 3 days or overdue.
+ function inToday(it){if(it.done)return false;if(it.today||it.repeat==='daily')return true;const d=dueOf(it);return !!d&&d-today()<=3*DAY}
+ function render(k){const items=refresh(k),ul=document.getElementById('list-'+k),G=groupsOf(k),t=iso(today()),C=collapsed(k);ul.innerHTML='';
+  const upd=(i,fn)=>{const v=load(k);fn(v[i]);save(k,v);render(k)};
   const row=(it,i)=>{const li=document.createElement('li');if(it.done)li.className='is-done';const id='cb-'+k+'-'+i;
-   const cb=document.createElement('input');cb.type='checkbox';cb.id=id;cb.checked=!!it.done;cb.addEventListener('change',()=>{const v=load(k);v[i].done=cb.checked;if(cb.checked)v[i].doneOn=iso(today());else delete v[i].doneOn;save(k,v);render(k)});
+   const cb=document.createElement('input');cb.type='checkbox';cb.id=id;cb.checked=!!it.done;cb.addEventListener('change',()=>upd(i,x=>{x.done=cb.checked;if(cb.checked){x.doneOn=iso(today());delete x.today}else delete x.doneOn}));
    const lb=document.createElement('label');lb.htmlFor=id;lb.textContent=it.text;
-   if(it.repeat&&REP[it.repeat]){const s=document.createElement('span');s.className='tag';s.textContent='↻ '+REP[it.repeat]+(it.repeat==='semimonthly'&&!it.done?' · due '+fmt(iso(payOnOrAfter(today()))):'');lb.appendChild(s)}
-   if(!it.done&&it.added&&it.added<t){const s=document.createElement('span');s.className='tag old';s.textContent='Carried over from '+fmt(it.added);lb.appendChild(s)}
-   li.append(cb,lb);
-   if(G){const mv=document.createElement('select');mv.className='mv';mv.setAttribute('aria-label','Move task to group: '+it.text);G.forEach(g=>{const o=document.createElement('option');o.textContent=g;if((it.group||'Other')===g)o.selected=true;mv.appendChild(o)});mv.addEventListener('change',()=>{const v=load(k);v[i].group=mv.value;save(k,v);render(k)});li.appendChild(mv)}
-   const del=document.createElement('button');del.type='button';del.className='del';del.textContent='Delete';del.setAttribute('aria-label','Delete task: '+it.text);del.addEventListener('click',()=>{const v=load(k);v.splice(i,1);save(k,v);render(k)});
-   li.appendChild(del);return li};
-  const order=items.map((it,i)=>i).sort((a,b)=>{const A=items[a],B=items[b];if(!!A.done!==!!B.done)return A.done?1:-1;const ca=!A.done&&A.added<t,cb=!B.done&&B.added<t;if(ca!==cb)return ca?-1:1;return a-b});
-  if(G){G.forEach(g=>{const idx=order.filter(i=>(items[i].group||'Other')===g);if(!idx.length)return;const h=document.createElement('li');h.className='grp';h.textContent=g;ul.appendChild(h);idx.forEach(i=>ul.appendChild(row(items[i],i)))})}
-  else order.forEach(i=>ul.appendChild(row(items[i],i)));
-  const left=items.filter(x=>!x.done).length;document.getElementById('count-'+k).textContent=items.length?left+' of '+items.length+' left':''}
+   const tag=(c,txt)=>{const s=document.createElement('span');s.className='tag'+(c?' '+c:'');s.textContent=txt;lb.appendChild(s)};
+   if(it.repeat&&REP[it.repeat])tag('','↻ '+REP[it.repeat]);
+   const d=dueOf(it);if(d)tag(d<today()?'late':'',(d<today()?'Overdue · was due ':'Due ')+fmt(iso(d)));
+   if(!it.done&&it.added&&it.added<t&&!d&&it.repeat!=='daily')tag('old','Carried over from '+fmt(it.added));
+   const key=String(i),open=OPEN[k]===key;
+   const mb=document.createElement('button');mb.type='button';mb.className='more';mb.textContent='⋯';mb.setAttribute('aria-expanded',open);mb.setAttribute('aria-label','More options: '+it.text);
+   mb.addEventListener('click',()=>{OPEN[k]=open?null:key;render(k);const n=document.querySelector('#list-'+k+' [data-key="'+key+'"]');if(n)n.focus()});mb.dataset.key=key;
+   li.append(cb,lb,mb);
+   if(open){const acts=document.createElement('div');acts.className='acts';
+    if(!it.done&&it.repeat!=='daily'){const tb=document.createElement('button');tb.type='button';tb.className='lk';tb.textContent=it.today?'Remove from Today':'Add to Today';tb.addEventListener('click',()=>{OPEN[k]=null;upd(i,x=>{x.today=!x.today})});acts.appendChild(tb)}
+    if(G){const lab=document.createElement('label');lab.textContent='Group ';lab.style.fontSize='14px';lab.style.color='var(--muted)';const mv=document.createElement('select');mv.className='mv';G.forEach(g=>{const o=document.createElement('option');o.textContent=g;if((it.group||'Other')===g)o.selected=true;mv.appendChild(o)});mv.addEventListener('change',()=>{OPEN[k]=null;upd(i,x=>{x.group=mv.value})});lab.appendChild(mv);acts.appendChild(lab)}
+    const del=document.createElement('button');del.type='button';del.className='del';del.textContent='Delete';del.setAttribute('aria-label','Delete task: '+it.text);del.addEventListener('click',()=>{OPEN[k]=null;const v=load(k);v.splice(i,1);save(k,v);render(k)});acts.appendChild(del);
+    li.appendChild(acts)}
+   return li};
+  const head=(name,count,cls,isOpen,toggle)=>{const h=document.createElement('li');h.className='grp'+(cls?' '+cls:'');const b=document.createElement('button');b.type='button';b.className='grp-h';b.setAttribute('aria-expanded',isOpen);
+   b.innerHTML='<span class="car" aria-hidden="true">▼</span>';b.append(name);const n=document.createElement('span');n.className='n';n.textContent='· '+count;b.appendChild(n);b.addEventListener('click',toggle);h.appendChild(b);ul.appendChild(h)};
+  const flip=g=>{const c=collapsed(k),j=c.indexOf(g);if(j<0)c.push(g);else c.splice(j,1);try{localStorage.setItem('clovers-collapsed-'+k,JSON.stringify(c))}catch(e){}render(k)};
+  const section=(name,idx,cls)=>{if(!idx.length)return;const op=!C.includes(name);head(name,idx.length+' left',cls,op,()=>flip(name));if(op)idx.forEach(i=>ul.appendChild(row(items[i],i)))};
+  const order=items.map((it,i)=>i).sort((a,b)=>{const A=items[a],B=items[b];const ca=A.added<t,cb=B.added<t;if(ca!==cb)return ca?-1:1;return a-b});
+  const todo=order.filter(i=>!items[i].done),done=order.filter(i=>items[i].done),tod=todo.filter(i=>inToday(items[i])),rest=todo.filter(i=>!inToday(items[i]));
+  if(!items.length){const li=document.createElement('li');li.className='empty';li.textContent='No tasks yet.';ul.appendChild(li)}
+  else if(!todo.length){const li=document.createElement('li');li.className='empty';li.textContent='All done. Nice work!';ul.appendChild(li)}
+  section('Today',tod,'today');
+  if(G)G.forEach(g=>section(g,rest.filter(i=>(items[i].group||'Other')===g)));else section('Tasks',rest);
+  if(done.length){const op=!!SHOWDONE[k];head('Done',done.length,'done-h',op,()=>{SHOWDONE[k]=!op;render(k)});if(op)done.forEach(i=>ul.appendChild(row(items[i],i)))}
+  const left=todo.length;document.getElementById('count-'+k).textContent=items.length?left+' of '+items.length+' left':''}
  (function(){const SEEDS={'owner-2026-12-09':['owner',['Post Little Adventure episode','LinkedIn connect','Follow up with Theresa Green','SOP for contract update (Karla)','Weekly cash review','Checklist for new clients','Payroll for SOS','To-do list: automate copying yesterday\'s pending tasks']]};
   Object.keys(SEEDS).forEach(id=>{const f='clovers-seed-'+id;try{if(localStorage.getItem(f))return}catch(e){return}const [k,list]=SEEDS[id];const v=load(k);list.forEach(t=>{if(!v.some(x=>x.text.toLowerCase()===t.toLowerCase()))v.push({text:t,done:false})});save(k,v);try{localStorage.setItem(f,'1')}catch(e){}})})();
  // One-time: add the HR tasks with their groups and how often they repeat.
